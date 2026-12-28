@@ -1,0 +1,9 @@
+{
+  "name": "circuito",
+  "private": true,
+  "scripts": {
+    "test": "node test.cjs && node test_caixa.cjs",
+    "build": "node publicar.cjs"
+  },
+  "devDependencies": { "terser": "5.51.4" }
+}

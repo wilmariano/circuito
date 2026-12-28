@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CircuITO · Oficina de placas 3D</title><link rel="icon" href="./logo.svg">
+<link rel="stylesheet" href="./style.css?v=3">
+<script defer src="./vendor/clipper.js"></script><script defer src="./vendor/earcut.min.js"></script><script defer src="./vendor/fflate.js"></script>
+<script defer src="./print.js"></script><script defer src="./geometry.js?v=3"></script><script defer src="./examples.js"></script><script defer src="./view.js"></script><script defer src="./icons.js"></script><script defer src="./fila.js"></script><script defer src="./caixa.js"></script><script defer src="./vista-caixa.js"></script><script defer src="./painel-caixa.js"></script><script defer src="./app.js?v=3"></script>
+</head>
+<body>
+<header>
+<div class="brand"><img src="./logo.svg" alt="">Circu<span>ITO</span></div>
+<nav>
+<button id="editor" class="active"><i data-i="pencil-ruler"></i>Editor</button>
+<button id="caseTab"><i data-i="box"></i>Caixa</button>
+<button id="examples"><i data-i="layout-grid"></i>Exemplos</button>
+<button id="guide"><i data-i="book-open"></i>Guia da oficina</button>
+</nav>
+<div class="actions"><button id="project" class="plain" title="Salvar ou abrir projeto"><i data-i="save"></i><span>Projeto</span><i data-i="chevron-down"></i></button>
+<button id="export" class="primary"><i data-i="download"></i>Exportar STL</button></div>
+</header>
+<main>
+<aside id="settings">
+<div class="pad">
+<h1>Configurar placa</h1>
+<button class="drop" id="drop"><i data-i="cloud-upload"></i><b>Importar diagrama</b><span>Arraste ou clique para selecionar</span><small>PNG, JPG ou WEBP · até 12 MB</small></button>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+<div id="photo" hidden><div class="row"><strong id="filename"></strong><button class="icon" title="Remover imagem" id="remove"><i data-i="trash-2"></i></button></div>
+<div class="switches"><button id="auto">Extrair traços</button><button id="ref">Só referência</button></div>
+<div id="autooptions">
+<label class="row">Limiar <input id="threshold" type="range" min="10" max="245"><output id="level"></output></label>
+<div class="two"><label>Expandir (mm)<input id="grow" type="number" min="-1" max="2" step=".1"></label>
+<label>Limpeza (px²)<input id="clean" type="number" min="1" max="500" step="1"></label></div>
+<label class="tick"><input type="checkbox" id="invert">Inverter claro e escuro</label>
+</div>
+<label class="tick"><input id="showPhoto" type="checkbox" checked>Mostrar foto no editor</label>
+<button class="subtle" id="changePhoto"><i data-i="image"></i>Trocar imagem</button>
+</div>
+</div>
+<section>
+<h2><i data-i="ruler"></i>Dimensões</h2>
+<div class="two">
+<label>Largura<span class="unit"><input type="number" id="w" min="24" max="240" step="1"><em>mm</em></span></label>
+<label>Altura<span class="unit"><input type="number" id="h" min="24" max="240" step="1"><em>mm</em></span></label>
+</div>
+<label class="row spaced">Espessura da base<span class="unit"><input type="number" id="base" min="1" max="10" step=".2"><em>mm</em></span></label>
+</section>
+<section>
+<h2><i data-i="route"></i>Trilhas</h2>
+<div class="switches">
+<button id="raised"><svg viewBox="0 0 24 18"><path d="M2 13h5V5h10v8h5"/></svg>Relevo</button>
+<button id="channel"><svg viewBox="0 0 24 18"><path d="M2 5h5v8h10V5h5"/></svg>Canal</button>
+</div>
+<div class="two spaced">
+<label><span id="widthTitle">Largura</span><span class="unit"><input type="number" id="width" min=".6" max="8" step=".1"><em>mm</em></span></label>
+<label><span id="zTitle">Altura</span><span class="unit"><input type="number" id="dz" min=".2" max="2" step=".1"><em>mm</em></span></label>
+</div>
+</section>
+<section><h2><i data-i="palette"></i>Cor da placa</h2><div id="palette"></div></section>
+<section id="more"><details><summary><i data-i="sliders-horizontal"></i>Mais ajustes<i data-i="chevron-down"></i></summary>
+<label class="row spaced">Raio dos cantos<span class="unit"><input type="number" id="radius" min=".1" max="12" step=".5"><em>mm</em></span></label>
+<label class="row spaced">Detalhes no 3MF<input type="color" id="detail" value="#e78a47"></label>
+<label class="tick"><input id="mount" type="checkbox">Furos de fixação de 3,2 mm</label>
+<label class="tick"><input id="grid" type="checkbox" checked>Grade de 1 mm no editor</label>
+<label class="tick"><input id="ghost" type="checkbox">Exibir a outra face em azul no 2D</label>
+</details></section>
+</aside>
+<aside id="housing" hidden>
+<div class="pad casehead">
+<h1>Caixa da placa</h1>
+<p id="caseSummary"></p>
+<label class="tick"><input type="checkbox" id="b-enabled">Incluir caixa no kit de impressão</label>
+<p id="caseWarning" class="note warn" role="status" hidden></p>
+</div>
+<section>
+<h2><i data-i="ruler"></i>Encaixe da tampa</h2>
+<div class="two">
+<label>Altura interna<span class="unit"><input id="b-depth" type="number" step="1"><em>mm</em></span></label>
+<label>Folga por lado<span class="unit"><input id="b-gap" type="number" step=".05"><em>mm</em></span></label>
+<label>Parede e fundo<span class="unit"><input id="b-wall" type="number" step=".2"><em>mm</em></span></label>
+<label>Furo-guia Ø<span class="unit"><input id="b-pilot" type="number" step=".1"><em>mm</em></span></label>
+</div>
+<p class="small" id="bossText"></p>
+<label class="row spaced">Cor da caixa na prévia<input type="color" id="b-color"></label>
+</section>
+<section>
+<h2><i data-i="cable"></i>Conexões</h2>
+<label class="tick"><input id="b-port" type="checkbox">Abertura retangular para borne</label>
+<div id="portOptions">
+<label class="row spaced">Face<select id="b-side"><option value="front">Frente</option><option value="back">Traseira</option><option value="left">Esquerda</option><option value="right">Direita</option></select></label>
+<div class="two spaced">
+<label>Largura<span class="unit"><input type="number" id="b-portW" step=".5"><em>mm</em></span></label>
+<label>Altura<span class="unit"><input type="number" id="b-portH" step=".5"><em>mm</em></span></label>
+<label>Deslocamento<span class="unit"><input type="number" id="b-shift" step=".5"><em>mm</em></span></label>
+<label>Acima do piso<span class="unit"><input type="number" id="b-bottom" step=".5"><em>mm</em></span></label>
+</div>
+<p class="small" id="portText"></p>
+</div>
+</section>
+<section>
+<h2><i data-i="sliders-horizontal"></i>Respiros laterais</h2>
+<div class="two">
+<label>Fendas por lado<span class="unit"><input type="number" id="b-slots" step="1"></span></label>
+<label>Largura<span class="unit"><input type="number" id="b-slotWidth" step=".2"><em>mm</em></span></label>
+</div>
+<p class="small" id="ventText"></p>
+</section>
+<section class="casebuttons">
+<button id="caseSave" class="primary"><i data-i="download"></i>Baixar STL da caixa</button>
+<button id="caseDefault" class="plain"><i data-i="rotate-ccw"></i>Restaurar medidas</button>
+</section>
+</aside>
+<div id="stage">
+<canvas id="viewer" aria-label="Modelo tridimensional interativo da placa"></canvas>
+<div class="projectname"><button id="name"><strong id="title"></strong><i data-i="pencil"></i></button><span id="dims"></span></div>
+<div id="viewmode" class="float"><button id="model3d"><i data-i="box"></i>Modelo 3D</button><button id="edit2d"><i data-i="pen-tool"></i>Editor 2D</button></div>
+<div id="caseViews" class="float" hidden><button data-case="open"><i data-i="box"></i>Só caixa</button><button data-case="lift"><i data-i="layers"></i>Explodida</button><button data-case="closed"><i data-i="check"></i>Montada</button></div>
+<button id="caseDirect" class="float" title="Baixar STL da caixa" hidden><i data-i="download"></i><span>STL da caixa</span></button>
+<div id="topright"><button id="turnBox" title="Girar a caixa 90 graus" class="float icon" hidden><i data-i="rotate-cw"></i></button><button id="face" class="float"><i data-i="layers"></i><span>Frente</span></button><button id="fullscreen" class="float icon" title="Expandir área de trabalho"><i data-i="maximize"></i></button></div>
+<div id="tools" class="float" hidden>
+<button data-tool="move" title="Mover vista"><i data-i="hand"></i></button><button data-tool="line" title="Trilha reta"><i data-i="route"></i>Trilha</button><button data-tool="pad" title="Ilha com furo"><i data-i="circle-dot"></i>Ilha</button><button data-tool="hole" title="Furo simples"><i data-i="circle-dashed"></i>Furo</button>
+<button data-tool="pair" title="Par de terminais"><i data-i="component"></i>Componente</button><button data-tool="cut" title="Borracha"><i data-i="eraser"></i></button>
+<span class="divider"></span><button id="snap" title="Encaixar em 0,5 mm"><i data-i="magnet"></i></button><button id="undo" title="Desfazer"><i data-i="undo-2"></i></button><button id="redo" title="Refazer"><i data-i="redo-2"></i></button><button id="clear" title="Limpar face"><i data-i="trash-2"></i></button>
+</div>
+<div id="opts" class="float" hidden></div>
+<label class="float" id="sim"><span class="coin"></span>Simular cobre<input type="checkbox" role="switch" id="copper" checked></label>
+<div id="zoom" class="float"><button id="out" title="Reduzir"><i data-i="minus"></i></button><button id="percent" title="Voltar a 100%">100%</button><button id="in" title="Ampliar"><i data-i="plus"></i></button><span class="divider"></span><button id="fit" title="Restaurar vista"><i data-i="scan"></i></button></div>
+<div id="hint"><i data-i="orbit"></i><span>Arraste para girar</span></div>
+<div id="status" role="status" hidden></div>
+</div>
+</main>
+<footer><span>Criado por <b>Wil</b>, um dos coordenadores do Fab Lab Livre SP</span><span><i data-i="circuit-board"></i>Eletrônica, arte e educação maker</span></footer>
+<dialog id="modal"><div class="row modalhead"><h2 id="modalTitle"></h2><button id="close" class="icon" title="Fechar"><i data-i="x"></i></button></div><div id="content"></div></dialog>
+<input type="file" id="json" accept=".json,application/json" hidden>
+</body></html>
