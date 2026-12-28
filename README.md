@@ -1,6 +1,8 @@
 # CircuITO
 
-Criado por Wil, um dos coordenadores do Fab Lab Livre SP.
+[Abrir o CircuITO](https://circuito.oficinaiot.com.br/)
+
+Criado por **Wil**, um dos coordenadores do Fab Lab Livre SP.
 
 Editor de placas e caixas para impressão 3D, arte e educação maker. Os alunos podem importar uma imagem, revisar trilhas, ajustar os furos e criar a caixa que usa a placa como tampa. A conversão e a geração de STL acontecem no próprio navegador.
 
@@ -10,7 +12,9 @@ Abra `dist/index.html` para usar o editor localmente. Os fontes editáveis perma
 
 ## Publicação
 
-Mantenha o repositório privado. Publique somente `docs/`. No GitHub Pages, caso o plano permita, selecione a branch principal e a pasta `/docs`. Em **Custom domain**, cadastre `circuito.oficinaiot.com.br`. O CNAME do provedor DNS deve apontar para `wilmariano.github.io`. Habilite **Enforce HTTPS** quando o certificado estiver disponível.
+Este projeto é público. O GitHub Pages publica apenas a pasta `/docs` da branch `main`. Depois de editar o código em `dist/`, atualize a pasta de publicação com `npm run build` antes de enviar as alterações.
+
+O domínio personalizado é `circuito.oficinaiot.com.br`. O registro CNAME aponta para `wilmariano.github.io`. Ao fazer uma cópia do projeto, remova o domínio original de `publicar.cjs` e de `docs/CNAME` ou substitua-o por um domínio seu.
 
 A pasta pública inclui uma versão minificada do JavaScript sem mapas de código-fonte. Os arquivos que o navegador recebe podem ser salvos pelos visitantes. As licenças das bibliotecas e fontes estão em `vendor/`.
 
